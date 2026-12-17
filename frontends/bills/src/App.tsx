@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Badge, Box, ChakraProvider, Heading, Spinner, Stack, Text, defaultSystem } from '@chakra-ui/react'
 import './App.css'
 
 function App() {
@@ -23,12 +24,24 @@ function App() {
   }, [])
 
   return (
-    <main style={{ maxWidth: 640, margin: '40px auto', fontFamily: 'sans-serif' }}>
-      <h1>Bills microfrontend</h1>
-      {error && <p role="alert">Error: {error}</p>}
-      {!bills.length && !error && <p>Loading mock bills...</p>}
-      {bills.map(bill => <article key={bill.id}><h2>${bill.amount}</h2><p>{bill.status}</p></article>)}
-    </main>
+    <ChakraProvider value={defaultSystem}>
+      <Box maxW="640px" mx="auto" py={8} px={4}>
+        <Heading size="lg" mb={6}>Bills</Heading>
+        {error && <Text role="alert" color="red.600">{error}</Text>}
+        {!bills.length && !error && <Spinner size="sm" />}
+        <Stack gap={3}>
+          {bills.map(bill => (
+            <Box key={bill.id} p={4} bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="lg" boxShadow="sm">
+              <Stack direction="row" justify="space-between" align="center">
+                <Heading size="md">${bill.amount.toFixed(2)}</Heading>
+                <Badge colorPalette={bill.status === 'PAID' ? 'green' : bill.status === 'OVERDUE' ? 'red' : 'yellow'}>{bill.status}</Badge>
+              </Stack>
+              <Text mt={2} color="gray.500" fontSize="xs">Bill ID: {bill.id}</Text>
+            </Box>
+          ))}
+        </Stack>
+      </Box>
+    </ChakraProvider>
   )
 }
 

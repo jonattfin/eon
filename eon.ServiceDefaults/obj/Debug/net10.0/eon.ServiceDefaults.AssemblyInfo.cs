@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("eon.ServiceDefaults")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+418b122437931a53109025bc55ff9f7071192a1a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+878ec255222838b3440cabc1f06d5bdde443ad6a")]
 [assembly: System.Reflection.AssemblyProductAttribute("eon.ServiceDefaults")]
 [assembly: System.Reflection.AssemblyTitleAttribute("eon.ServiceDefaults")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

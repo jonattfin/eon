@@ -10,9 +10,12 @@ export default defineConfig({
       name: 'bills',
       filename: 'remoteEntry.js',
       exposes: { './BillsApp': './src/App.tsx' },
-      shared: ['react', 'react-dom'],
+      shared: ['react', 'react-dom', '@emotion/react', '@chakra-ui/react'],
     }),
   ],
+  resolve: {
+    dedupe: ['react', 'react-dom', '@emotion/react', '@chakra-ui/react'],
+  },
   server: {
     proxy: {
       '/graphql': {
