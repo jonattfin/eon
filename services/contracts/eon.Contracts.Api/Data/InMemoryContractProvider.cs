@@ -6,15 +6,21 @@ public sealed class InMemoryContractProvider
 {
     public IReadOnlyList<Contract> Contracts { get; } =
     [
-        new("contract-1", "user-1", "Residential electricity plan", "ACTIVE"),
-        new("contract-2", "user-2", "Residential electricity plan", "ACTIVE"),
-        new("contract-3", "user-3", "Green energy plan", "ACTIVE"),
-        new("contract-4", "user-4", "Residential electricity plan", "ACTIVE"),
-        new("contract-5", "user-5", "Fixed tariff plan", "ACTIVE"),
-        new("contract-6", "user-6", "Green energy plan", "ACTIVE"),
-        new("contract-7", "user-7", "Fixed tariff plan", "ACTIVE"),
-        new("contract-8", "user-8", "Residential electricity plan", "CANCELLED"),
-        new("contract-9", "user-9", "Green energy plan", "ACTIVE"),
-        new("contract-10", "user-10", "Fixed tariff plan", "PENDING")
+        ..CreateContracts()
     ];
+
+    private static IReadOnlyList<Contract> CreateContracts() =>
+        Enumerable.Range(1, 100)
+            .Select(index =>
+            {
+                var plan = (index % 3) switch
+                {
+                    0 => "Fixed tariff plan",
+                    1 => "Green energy plan",
+                    _ => "Residential electricity plan"
+                };
+                var status = index is 8 or 48 or 88 ? "CANCELLED" : index % 20 == 0 ? "PENDING" : "ACTIVE";
+                return new Contract($"contract-{index}", $"user-{index}", plan, status);
+            })
+            .ToArray();
 }
