@@ -1,0 +1,13 @@
+/home/jonattfin/Projects/eon/eon.ServiceDefaults/bin/Debug/net10.0/eon.ServiceDefaults.deps.json
+/home/jonattfin/Projects/eon/eon.ServiceDefaults/bin/Debug/net10.0/eon.ServiceDefaults.dll
+/home/jonattfin/Projects/eon/eon.ServiceDefaults/bin/Debug/net10.0/eon.ServiceDefaults.pdb
+/home/jonattfin/Projects/eon/eon.ServiceDefaults/obj/Debug/net10.0/eon.ServiceDefaults.csproj.AssemblyReference.cache
+/home/jonattfin/Projects/eon/eon.ServiceDefaults/obj/Debug/net10.0/eon.ServiceDefaults.GeneratedMSBuildEditorConfig.editorconfig
+/home/jonattfin/Projects/eon/eon.ServiceDefaults/obj/Debug/net10.0/eon.ServiceDefaults.AssemblyInfoInputs.cache
+/home/jonattfin/Projects/eon/eon.ServiceDefaults/obj/Debug/net10.0/eon.ServiceDefaults.AssemblyInfo.cs
+/home/jonattfin/Projects/eon/eon.ServiceDefaults/obj/Debug/net10.0/eon.ServiceDefaults.csproj.CoreCompileInputs.cache
+/home/jonattfin/Projects/eon/eon.ServiceDefaults/obj/Debug/net10.0/eon.ServiceDefaults.sourcelink.json
+/home/jonattfin/Projects/eon/eon.ServiceDefaults/obj/Debug/net10.0/eon.ServiceDefaults.dll
+/home/jonattfin/Projects/eon/eon.ServiceDefaults/obj/Debug/net10.0/refint/eon.ServiceDefaults.dll
+/home/jonattfin/Projects/eon/eon.ServiceDefaults/obj/Debug/net10.0/eon.ServiceDefaults.pdb
+/home/jonattfin/Projects/eon/eon.ServiceDefaults/obj/Debug/net10.0/ref/eon.ServiceDefaults.dll
