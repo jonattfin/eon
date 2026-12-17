@@ -6,15 +6,39 @@ public sealed class InMemoryUserProvider
 {
     public IReadOnlyList<User> Users { get; } =
     [
-        new("user-1", "Ava Thompson", "ava.thompson@example.com", "ACTIVE"),
-        new("user-2", "Noah Williams", "noah.williams@example.com", "ACTIVE"),
-        new("user-3", "Mia Johnson", "mia.johnson@example.com", "ACTIVE"),
-        new("user-4", "Liam Brown", "liam.brown@example.com", "ACTIVE"),
-        new("user-5", "Emma Davis", "emma.davis@example.com", "ACTIVE"),
-        new("user-6", "Ethan Miller", "ethan.miller@example.com", "ACTIVE"),
-        new("user-7", "Sophia Wilson", "sophia.wilson@example.com", "ACTIVE"),
-        new("user-8", "Lucas Moore", "lucas.moore@example.com", "INACTIVE"),
-        new("user-9", "Isabella Taylor", "isabella.taylor@example.com", "ACTIVE"),
-        new("user-10", "James Anderson", "james.anderson@example.com", "ACTIVE")
+        ..CreateUsers()
     ];
+
+    private static IReadOnlyList<User> CreateUsers()
+    {
+        var firstNames = new[] { "Ava", "Noah", "Mia", "Liam", "Emma", "Ethan", "Sophia", "Lucas", "Isabella", "James" };
+        var lastNames = new[] { "Thompson", "Williams", "Johnson", "Brown", "Davis", "Miller", "Wilson", "Moore", "Taylor", "Anderson",
+            "Martin", "Lee", "Walker", "Hall", "Allen", "Young", "King", "Scott", "Green", "Baker" };
+
+        return Enumerable.Range(1, 100)
+            .Select(index =>
+            {
+                var firstName = firstNames[(index - 1) % firstNames.Length];
+                var lastName = lastNames[((index - 1) / firstNames.Length) % lastNames.Length];
+                var status = index is 8 or 48 or 88 ? "INACTIVE" : "ACTIVE";
+                var name = index <= 10
+                    ? index switch
+                    {
+                        1 => "Ava Thompson",
+                        2 => "Noah Williams",
+                        3 => "Mia Johnson",
+                        4 => "Liam Brown",
+                        5 => "Emma Davis",
+                        6 => "Ethan Miller",
+                        7 => "Sophia Wilson",
+                        8 => "Lucas Moore",
+                        9 => "Isabella Taylor",
+                        _ => "James Anderson"
+                    }
+                    : $"{firstName} {lastName}";
+                var normalizedName = name.Replace(" ", ".").ToLowerInvariant();
+                return new User($"user-{index}", name, $"{normalizedName}@example.com", status);
+            })
+            .ToArray();
+    }
 }

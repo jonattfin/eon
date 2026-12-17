@@ -6,15 +6,19 @@ public sealed class InMemoryConsumptionProvider
 {
     public IReadOnlyList<ConsumptionReading> Readings { get; } =
     [
-        new("period-1", "user-1", 1234.5, "2026-12"),
-        new("period-2", "user-2", 1450.2, "2026-12"),
-        new("period-3", "user-3", 987.8, "2026-12"),
-        new("period-4", "user-4", 1685.1, "2026-12"),
-        new("period-5", "user-5", 1320.9, "2026-12"),
-        new("period-6", "user-6", 842.3, "2026-12"),
-        new("period-7", "user-7", 1510.6, "2026-12"),
-        new("period-8", "user-8", 760.4, "2026-12"),
-        new("period-9", "user-9", 1195.7, "2026-12"),
-        new("period-10", "user-10", 1378.0, "2026-12")
+        ..Enumerable.Range(1, 100).SelectMany(index =>
+            CreateHistory($"user-{index}", 700 + index * 13.5, index - 1))
     ];
+
+    private static IReadOnlyList<ConsumptionReading> CreateHistory(string userId, double decemberValue, int offset) =>
+        Enumerable.Range(1, 12)
+            .Select(month =>
+            {
+                var variation = month is >= 6 and <= 8
+                    ? 0.68 + ((month * 7 + offset * 3) % 9) / 100d
+                    : 0.82 + ((month * 7 + offset * 3) % 17) / 100d;
+                var value = month == 12 ? decemberValue : Math.Round(decemberValue * variation, 1);
+                return new ConsumptionReading($"period-{userId}-{month:00}", userId, value, $"2026-{month:00}");
+            })
+            .ToArray();
 }
