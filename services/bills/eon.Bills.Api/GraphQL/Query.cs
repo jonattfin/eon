@@ -2,8 +2,11 @@ namespace eon.Bills.Api.GraphQL;
 
 public sealed class Query
 {
-    public IReadOnlyList<Bill> OpenBills() =>
-        [new("bill-1", 42.75m, "OPEN")];
+    private readonly Data.InMemoryBillProvider _provider;
+
+    public Query(Data.InMemoryBillProvider provider) => _provider = provider;
+
+    public IReadOnlyList<Bill> OpenBills() => _provider.Bills;
 }
 
-public sealed record Bill(string Id, decimal Amount, string Status);
+public sealed record Bill(string Id, string UserId, decimal Amount, string Status, string DueDate);

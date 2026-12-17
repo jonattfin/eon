@@ -2,8 +2,11 @@ namespace eon.Contracts.Api.GraphQL;
 
 public sealed class Query
 {
-    public IReadOnlyList<Contract> Contracts() =>
-        [new("contract-1", "Demo contract", "ACTIVE")];
+    private readonly Data.InMemoryContractProvider _provider;
+
+    public Query(Data.InMemoryContractProvider provider) => _provider = provider;
+
+    public IReadOnlyList<Contract> Contracts() => _provider.Contracts;
 }
 
-public sealed record Contract(string Id, string Name, string Status);
+public sealed record Contract(string Id, string UserId, string Name, string Status);

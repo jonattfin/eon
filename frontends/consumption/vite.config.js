@@ -10,9 +10,12 @@ export default defineConfig({
       name: 'consumption',
       filename: 'remoteEntry.js',
       exposes: { './ConsumptionApp': './src/App.tsx' },
-      shared: ['react', 'react-dom'],
+      shared: ['react', 'react-dom', '@emotion/react', '@chakra-ui/react'],
     }),
   ],
+  resolve: {
+    dedupe: ['react', 'react-dom', '@emotion/react', '@chakra-ui/react'],
+  },
   server: {
     proxy: {
       '/graphql': {

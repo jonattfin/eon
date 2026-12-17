@@ -6,6 +6,9 @@ export default defineConfig({
   plugins: [
     react(),
   ],
+  resolve: {
+    dedupe: ['react', 'react-dom', '@emotion/react', '@chakra-ui/react'],
+  },
   server: {
     fs: {
       allow: ['..'],

@@ -2,8 +2,11 @@ namespace eon.Consumption.Api.GraphQL;
 
 public sealed class Query
 {
-    public IReadOnlyList<ConsumptionReading> LatestConsumption() =>
-        [new("period-1", 1234.5, "2026-12")];
+    private readonly Data.InMemoryConsumptionProvider _provider;
+
+    public Query(Data.InMemoryConsumptionProvider provider) => _provider = provider;
+
+    public IReadOnlyList<ConsumptionReading> LatestConsumption() => _provider.Readings;
 }
 
-public sealed record ConsumptionReading(string PeriodId, double KilowattHours, string Period);
+public sealed record ConsumptionReading(string PeriodId, string UserId, double KilowattHours, string Period);

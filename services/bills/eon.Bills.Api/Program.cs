@@ -1,6 +1,7 @@
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
+builder.Services.AddSingleton<eon.Bills.Api.Data.InMemoryBillProvider>();
 builder.Services
     .AddGraphQLServer()
     .AddQueryType<eon.Bills.Api.GraphQL.Query>();

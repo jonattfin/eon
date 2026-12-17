@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Badge, Box, ChakraProvider, Heading, Spinner, Stack, Text, defaultSystem } from '@chakra-ui/react'
 import './App.css'
 
 function App() {
@@ -23,12 +24,24 @@ function App() {
   }, [])
 
   return (
-    <main style={{ maxWidth: 640, margin: '40px auto', fontFamily: 'sans-serif' }}>
-      <h1>Consumption microfrontend</h1>
-      {error && <p role="alert">Error: {error}</p>}
-      {!readings.length && !error && <p>Loading mock consumption...</p>}
-      {readings.map(reading => <article key={reading.periodId}><h2>{reading.kilowattHours} kWh</h2><p>{reading.period}</p></article>)}
-    </main>
+    <ChakraProvider value={defaultSystem}>
+      <Box maxW="640px" mx="auto" py={8} px={4}>
+        <Heading size="lg" mb={6}>Consumption</Heading>
+        {error && <Text role="alert" color="red.600">{error}</Text>}
+        {!readings.length && !error && <Spinner size="sm" />}
+        <Stack gap={3}>
+          {readings.map(reading => (
+            <Box key={reading.periodId} p={4} bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="lg" boxShadow="sm">
+              <Stack direction="row" justify="space-between" align="center">
+                <Heading size="md">{reading.kilowattHours.toLocaleString()} kWh</Heading>
+                <Badge colorPalette="blue">{reading.period}</Badge>
+              </Stack>
+              <Text mt={2} color="gray.500" fontSize="xs">Period ID: {reading.periodId}</Text>
+            </Box>
+          ))}
+        </Stack>
+      </Box>
+    </ChakraProvider>
   )
 }
 
