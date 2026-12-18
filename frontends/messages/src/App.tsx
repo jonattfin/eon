@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Box, ChakraProvider, Heading, Spinner, Text, defaultSystem } from '@chakra-ui/react'
-import './App.css'
 
 function App() {
   const [unreadCount, setUnreadCount] = useState<number>()

@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import * as federationModule from '@originjs/vite-plugin-federation'
+import { federationCssCompat } from '../federation-css-compat.mjs'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -12,9 +13,14 @@ export default defineConfig({
       exposes: { './ContractsApp': './src/App.tsx' },
       shared: ['react', 'react-dom', '@emotion/react', '@chakra-ui/react'],
     }),
+    federationCssCompat(),
   ],
   resolve: {
     dedupe: ['react', 'react-dom', '@emotion/react', '@chakra-ui/react'],
+  },
+  build: {
+    cssCodeSplit: false,
+    target: 'esnext',
   },
   server: {
     proxy: {
