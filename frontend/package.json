@@ -13,8 +13,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@apollo/client": "^4.3.12",
     "@chakra-ui/react": "^3.38.0",
     "@emotion/react": "^11.14.0",
+    "graphql": "^16.15.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },

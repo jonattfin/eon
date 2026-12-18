@@ -11,12 +11,12 @@ export default defineConfig({
       name: 'contracts',
       filename: 'remoteEntry.js',
       exposes: { './ContractsApp': './src/App.tsx' },
-      shared: ['react', 'react-dom', '@emotion/react', '@chakra-ui/react'],
+      shared: ['react', 'react-dom', '@emotion/react', '@chakra-ui/react', '@apollo/client', 'graphql'],
     }),
     federationCssCompat(),
   ],
   resolve: {
-    dedupe: ['react', 'react-dom', '@emotion/react', '@chakra-ui/react'],
+    dedupe: ['react', 'react-dom', '@emotion/react', '@chakra-ui/react', '@apollo/client', 'graphql'],
   },
   build: {
     cssCodeSplit: false,

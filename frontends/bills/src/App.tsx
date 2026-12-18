@@ -1,33 +1,36 @@
-import { useEffect, useState } from 'react'
+import { ApolloClient, HttpLink, InMemoryCache, gql } from '@apollo/client'
+import { ApolloProvider, useQuery } from '@apollo/client/react'
 import { Badge, Box, ChakraProvider, Heading, Spinner, Stack, Text, defaultSystem } from '@chakra-ui/react'
 
-function App() {
-  const [bills, setBills] = useState<{ id: string; amount: number; status: string }[]>([])
-  const [error, setError] = useState('')
+const OPEN_BILLS = gql`
+  query OpenBills {
+    openBills {
+      id
+      amount
+      status
+    }
+  }
+`
 
-  useEffect(() => {
-    fetch('/graphql', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: '{ openBills { id amount status } }' }),
-    })
-      .then(async response => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
-        return response.json()
-      })
-      .then(result => {
-        if (result.errors) throw new Error(result.errors[0].message)
-        setBills(result.data.openBills)
-      })
-      .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : 'Failed to load'))
-  }, [])
+const client = new ApolloClient({
+  link: new HttpLink({ uri: '/graphql' }),
+  cache: new InMemoryCache(),
+})
+
+type OpenBillsData = {
+  openBills: { id: string; amount: number; status: string }[]
+}
+
+function Bills() {
+  const { data, loading, error } = useQuery<OpenBillsData>(OPEN_BILLS)
+  const bills = data?.openBills ?? []
 
   return (
     <ChakraProvider value={defaultSystem}>
       <Box maxW="640px" mx="auto" py={8} px={4}>
         <Heading size="lg" mb={6}>Bills</Heading>
-        {error && <Text role="alert" color="red.600">{error}</Text>}
-        {!bills.length && !error && <Spinner size="sm" />}
+        {error && <Text role="alert" color="red.600">{error.message}</Text>}
+        {loading && <Spinner size="sm" />}
         <Stack gap={3}>
           {bills.map(bill => (
             <Box key={bill.id} p={4} bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="lg" boxShadow="sm">
@@ -42,6 +45,10 @@ function App() {
       </Box>
     </ChakraProvider>
   )
+}
+
+function App() {
+  return <ApolloProvider client={client}><Bills /></ApolloProvider>
 }
 
 export default App

@@ -1,33 +1,36 @@
-import { useEffect, useState } from 'react'
+import { ApolloClient, HttpLink, InMemoryCache, gql } from '@apollo/client'
+import { ApolloProvider, useQuery } from '@apollo/client/react'
 import { Badge, Box, ChakraProvider, Heading, Spinner, Stack, Text, defaultSystem } from '@chakra-ui/react'
 
-function App() {
-  const [readings, setReadings] = useState<{ periodId: string; kilowattHours: number; period: string }[]>([])
-  const [error, setError] = useState('')
+const LATEST_CONSUMPTION = gql`
+  query LatestConsumption {
+    latestConsumption {
+      periodId
+      kilowattHours
+      period
+    }
+  }
+`
 
-  useEffect(() => {
-    fetch('/graphql', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: '{ latestConsumption { periodId kilowattHours period } }' }),
-    })
-      .then(async response => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
-        return response.json()
-      })
-      .then(result => {
-        if (result.errors) throw new Error(result.errors[0].message)
-        setReadings(result.data.latestConsumption)
-      })
-      .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : 'Failed to load'))
-  }, [])
+const client = new ApolloClient({
+  link: new HttpLink({ uri: '/graphql' }),
+  cache: new InMemoryCache(),
+})
+
+type LatestConsumptionData = {
+  latestConsumption: { periodId: string; kilowattHours: number; period: string }[]
+}
+
+function Consumption() {
+  const { data, loading, error } = useQuery<LatestConsumptionData>(LATEST_CONSUMPTION)
+  const readings = data?.latestConsumption ?? []
 
   return (
     <ChakraProvider value={defaultSystem}>
       <Box maxW="640px" mx="auto" py={8} px={4}>
         <Heading size="lg" mb={6}>Consumption</Heading>
-        {error && <Text role="alert" color="red.600">{error}</Text>}
-        {!readings.length && !error && <Spinner size="sm" />}
+        {error && <Text role="alert" color="red.600">{error.message}</Text>}
+        {loading && <Spinner size="sm" />}
         <Stack gap={3}>
           {readings.map(reading => (
             <Box key={reading.periodId} p={4} bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="lg" boxShadow="sm">
@@ -42,6 +45,10 @@ function App() {
       </Box>
     </ChakraProvider>
   )
+}
+
+function App() {
+  return <ApolloProvider client={client}><Consumption /></ApolloProvider>
 }
 
 export default App
