@@ -1,6 +1,6 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-var users = builder.AddDotnetProject("users", "../services/users/eon.Users.Api/eon.Users.Api.csproj")
+var customers = builder.AddDotnetProject("customers", "../services/customers/eon.Customers.Api/eon.Customers.Api.csproj")
     .WithHttpHealthCheck("/health");
 
 var messages = builder.AddDotnetProject("messages", "../services/messages/eon.Messages.Api/eon.Messages.Api.csproj")
@@ -16,12 +16,12 @@ var bills = builder.AddDotnetProject("bills", "../services/bills/eon.Bills.Api/e
     .WithHttpHealthCheck("/health");
 
 var gateway = builder.AddDotnetProject("gateway", "../gateway/eon.Gateway/eon.Gateway.csproj")
-    .WithReference(users)
+    .WithReference(customers)
     .WithReference(messages)
     .WithReference(contracts)
     .WithReference(consumption)
     .WithReference(bills)
-    .WaitFor(users)
+    .WaitFor(customers)
     .WaitFor(messages)
     .WaitFor(contracts)
     .WaitFor(consumption)
@@ -29,11 +29,11 @@ var gateway = builder.AddDotnetProject("gateway", "../gateway/eon.Gateway/eon.Ga
     .WithHttpHealthCheck("/health")
     .WithExternalHttpEndpoints();
 
-var usersFrontend = builder.AddViteApp("users-frontend", "../frontends/users")
+var customersFrontend = builder.AddViteApp("customers-frontend", "../frontends/customers")
     .WithHttpEndpoint(port: 31981)
-    .WithReference(users)
+    .WithReference(customers)
     .WithReference(gateway)
-    .WaitFor(users);
+    .WaitFor(customers);
 
 var messagesFrontend = builder.AddViteApp("messages-frontend", "../frontends/messages")
     .WithHttpEndpoint(port: 31982)
@@ -62,7 +62,7 @@ var billsFrontend = builder.AddViteApp("bills-frontend", "../frontends/bills")
 var webfrontend = builder.AddViteApp("webfrontend", "../frontend")
     .WithReference(gateway)
     .WaitFor(gateway)
-    .WaitFor(usersFrontend)
+    .WaitFor(customersFrontend)
     .WaitFor(messagesFrontend)
     .WaitFor(contractsFrontend)
     .WaitFor(consumptionFrontend)

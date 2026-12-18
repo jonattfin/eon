@@ -20,7 +20,7 @@ public sealed class InMemoryContractProvider
                     _ => "Residential electricity plan"
                 };
                 var status = index is 8 or 48 or 88 ? "CANCELLED" : index % 20 == 0 ? "PENDING" : "ACTIVE";
-                return new Contract($"contract-{index}", $"user-{index}", plan, status);
+                return new Contract($"contract-{index}", $"customer-{index}", plan, status);
             })
             .ToArray();
 }

@@ -9,4 +9,4 @@ public sealed class Query
     public IReadOnlyList<Contract> Contracts() => _provider.Contracts;
 }
 
-public sealed record Contract(string Id, string UserId, string Name, string Status);
+public sealed record Contract(string Id, string CustomerId, string Name, string Status);

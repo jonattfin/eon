@@ -1,15 +1,15 @@
-using eon.Users.Api.GraphQL;
+using eon.Customers.Api.GraphQL;
 
-namespace eon.Users.Api.Data;
+namespace eon.Customers.Api.Data;
 
-public sealed class InMemoryUserProvider
+public sealed class InMemoryCustomerProvider
 {
-    public IReadOnlyList<User> Users { get; } =
+    public IReadOnlyList<Customer> Customers { get; } =
     [
-        ..CreateUsers()
+        ..CreateCustomers()
     ];
 
-    private static IReadOnlyList<User> CreateUsers()
+    private static IReadOnlyList<Customer> CreateCustomers()
     {
         var firstNames = new[] { "Ava", "Noah", "Mia", "Liam", "Emma", "Ethan", "Sophia", "Lucas", "Isabella", "James" };
         var lastNames = new[] { "Thompson", "Williams", "Johnson", "Brown", "Davis", "Miller", "Wilson", "Moore", "Taylor", "Anderson",
@@ -37,7 +37,7 @@ public sealed class InMemoryUserProvider
                     }
                     : $"{firstName} {lastName}";
                 var normalizedName = name.Replace(" ", ".").ToLowerInvariant();
-                return new User($"user-{index}", name, $"{normalizedName}@example.com", status);
+                return new Customer($"customer-{index}", name, $"{normalizedName}@example.com", status);
             })
             .ToArray();
     }

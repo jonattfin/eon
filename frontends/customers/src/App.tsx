@@ -2,9 +2,9 @@ import { ApolloClient, HttpLink, InMemoryCache, gql } from '@apollo/client'
 import { ApolloProvider, useQuery } from '@apollo/client/react'
 import { Badge, Box, ChakraProvider, Heading, Spinner, Stack, Text, defaultSystem } from '@chakra-ui/react'
 
-const USERS = gql`
-  query Users {
-    users {
+const CUSTOMERS = gql`
+  query Customers {
+    customers {
       id
       name
       email
@@ -18,31 +18,31 @@ const client = new ApolloClient({
   cache: new InMemoryCache(),
 })
 
-type UsersData = {
-  users: { id: string; name: string; email: string; status: string }[]
+type CustomersData = {
+  customers: { id: string; name: string; email: string; status: string }[]
 }
 
-function Users() {
-  const { data, loading, error } = useQuery<UsersData>(USERS)
-  const users = data?.users ?? []
+function Customers() {
+  const { data, loading, error } = useQuery<CustomersData>(CUSTOMERS)
+  const customers = data?.customers ?? []
 
   return (
     <ChakraProvider value={defaultSystem}>
       <Box maxW="640px" mx="auto" py={8} px={4}>
-        <Heading size="lg" mb={6}>Users</Heading>
+        <Heading size="lg" mb={6}>Customers</Heading>
         {error && <Text role="alert" color="red.600">{error.message}</Text>}
         {loading && <Spinner size="sm" />}
         <Stack gap={3}>
-          {users.map(user => (
-            <Box key={user.id} p={4} bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="lg" boxShadow="sm">
+          {customers.map(customer => (
+            <Box key={customer.id} p={4} bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="lg" boxShadow="sm">
               <Stack direction="row" justify="space-between" align="start">
                 <Box>
-                  <Heading size="sm">{user.name}</Heading>
-                  <Text color="gray.600" fontSize="sm">{user.email}</Text>
+                  <Heading size="sm">{customer.name}</Heading>
+                  <Text color="gray.600" fontSize="sm">{customer.email}</Text>
                 </Box>
-                <Badge colorPalette={user.status === 'ACTIVE' ? 'green' : 'gray'}>{user.status}</Badge>
+                <Badge colorPalette={customer.status === 'ACTIVE' ? 'green' : 'gray'}>{customer.status}</Badge>
               </Stack>
-              <Text mt={2} color="gray.500" fontSize="xs">ID: {user.id}</Text>
+              <Text mt={2} color="gray.500" fontSize="xs">ID: {customer.id}</Text>
             </Box>
           ))}
         </Stack>
@@ -52,7 +52,7 @@ function Users() {
 }
 
 function App() {
-  return <ApolloProvider client={client}><Users /></ApolloProvider>
+  return <ApolloProvider client={client}><Customers /></ApolloProvider>
 }
 
 export default App
