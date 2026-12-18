@@ -21,7 +21,7 @@ public sealed class InMemoryMessageProvider
                     _ => new[] { "Welcome to your account", "New account notification" }
                 };
                 return subjects.Select((subject, itemIndex) =>
-                    new Message($"message-{index}-{itemIndex + 1}", $"user-{index}", subject,
+                    new Message($"message-{index}-{itemIndex + 1}", $"customer-{index}", subject,
                         $"2026-12-{(25 - index % 20):00}T{(9 + itemIndex):00}:00:00Z", itemIndex == 1));
             })
             .ToArray();

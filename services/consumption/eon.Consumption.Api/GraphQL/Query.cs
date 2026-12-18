@@ -9,4 +9,4 @@ public sealed class Query
     public IReadOnlyList<ConsumptionReading> LatestConsumption() => _provider.Readings;
 }
 
-public sealed record ConsumptionReading(string PeriodId, string UserId, double KilowattHours, string Period);
+public sealed record ConsumptionReading(string PeriodId, string CustomerId, double KilowattHours, string Period);

@@ -8,9 +8,9 @@ export default defineConfig({
   plugins: [
     react(),
     federationModule.default({
-      name: 'users',
+      name: 'customers',
       filename: 'remoteEntry.js',
-      exposes: { './UsersApp': './src/App.tsx' },
+      exposes: { './CustomersApp': './src/App.tsx' },
       shared: ['react', 'react-dom', '@emotion/react', '@chakra-ui/react', '@apollo/client', 'graphql'],
     }),
     federationCssCompat(),
@@ -25,7 +25,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/graphql': {
-        target: process.env.USERS_HTTPS || process.env.USERS_HTTP,
+        target: process.env.CUSTOMERS_HTTPS || process.env.CUSTOMERS_HTTP,
         changeOrigin: true,
       },
     },

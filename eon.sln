@@ -13,9 +13,9 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "eon.ServiceDefaults", "eon.
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "services", "services", "{5854FF58-B8C5-05C6-5BF2-ACE42193F22B}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "users", "users", "{7F5E4303-C61D-8574-96A4-AEBE3E9C691B}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "customers", "customers", "{7F5E4303-C61D-8574-96A4-AEBE3E9C691B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "eon.Users.Api", "services\users\eon.Users.Api\eon.Users.Api.csproj", "{EF345CF6-A861-4B6A-920C-A74E1769D8BE}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "eon.Customers.Api", "services\customers\eon.Customers.Api\eon.Customers.Api.csproj", "{EF345CF6-A861-4B6A-920C-A74E1769D8BE}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "messages", "messages", "{E9541DCE-ECAD-262E-4CCC-30275377D830}"
 EndProject

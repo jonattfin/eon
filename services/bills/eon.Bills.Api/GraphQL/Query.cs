@@ -9,4 +9,4 @@ public sealed class Query
     public IReadOnlyList<Bill> OpenBills() => _provider.Bills;
 }
 
-public sealed record Bill(string Id, string UserId, decimal Amount, string Status, string DueDate);
+public sealed record Bill(string Id, string CustomerId, decimal Amount, string Status, string DueDate);

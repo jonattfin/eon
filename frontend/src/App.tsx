@@ -3,7 +3,7 @@ import type { ErrorInfo, ReactNode } from 'react'
 import './App.css'
 
 const remoteApplications = [
-  { id: 'users', label: 'Users', component: lazy(() => import('users/UsersApp')) },
+  { id: 'customers', label: 'Customers', component: lazy(() => import('customers/CustomersApp')) },
   { id: 'messages', label: 'Messages', component: lazy(() => import('messages/MessagesApp')) },
   { id: 'contracts', label: 'Contracts', component: lazy(() => import('contracts/ContractsApp')) },
   { id: 'consumption', label: 'Consumption', component: lazy(() => import('consumption/ConsumptionApp')) },
@@ -14,7 +14,7 @@ type RemoteId = (typeof remoteApplications)[number]['id']
 
 function readRemoteFromHash(): RemoteId {
   const hash = window.location.hash.slice(1)
-  return remoteApplications.find(remote => remote.id === hash)?.id ?? 'users'
+  return remoteApplications.find(remote => remote.id === hash)?.id ?? 'customers'
 }
 
 type ErrorBoundaryProps = {
@@ -63,7 +63,7 @@ function App() {
   return (
     <div className="app-shell">
       <header className="shell-header">
-        <a className="brand" href="#users" aria-label="EON home">
+        <a className="brand" href="#customers" aria-label="EON home">
           <span className="brand-mark" aria-hidden="true">e</span>
           <span>
             <strong className="brand-name">EON</strong>

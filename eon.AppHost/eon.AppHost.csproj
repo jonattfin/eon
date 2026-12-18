@@ -19,7 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\eon.ServiceDefaults\eon.ServiceDefaults.csproj" />
-    <ProjectReference Include="..\services\users\eon.Users.Api\eon.Users.Api.csproj" />
+    <ProjectReference Include="..\services\customers\eon.Customers.Api\eon.Customers.Api.csproj" />
     <ProjectReference Include="..\services\messages\eon.Messages.Api\eon.Messages.Api.csproj" />
     <ProjectReference Include="..\services\contracts\eon.Contracts.Api\eon.Contracts.Api.csproj" />
     <ProjectReference Include="..\services\consumption\eon.Consumption.Api\eon.Consumption.Api.csproj" />

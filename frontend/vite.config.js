@@ -11,7 +11,7 @@ export default defineConfig({
     federationModule.default({
       name: 'eon_host',
       remotes: {
-        users: remote(process.env.VITE_USERS_REMOTE || '/users'),
+        customers: remote(process.env.VITE_CUSTOMERS_REMOTE || '/customers'),
         messages: remote(process.env.VITE_MESSAGES_REMOTE || '/messages'),
         contracts: remote(process.env.VITE_CONTRACTS_REMOTE || '/contracts'),
         consumption: remote(process.env.VITE_CONSUMPTION_REMOTE || '/consumption'),
@@ -37,10 +37,10 @@ export default defineConfig({
         target: process.env.SERVER_HTTPS || process.env.SERVER_HTTP,
         changeOrigin: true
       },
-      '/users': {
+      '/customers': {
         target: 'http://127.0.0.1:31981',
         changeOrigin: true,
-        rewrite: path => path.replace(/^\/users/, ''),
+        rewrite: path => path.replace(/^\/customers/, ''),
       },
       '/messages': {
         target: 'http://127.0.0.1:31982',

@@ -11,4 +11,4 @@ public sealed class Query
 }
 
 public sealed record MessageSummary(int UnreadCount);
-public sealed record Message(string Id, string UserId, string Subject, string SentAt, bool Read);
+public sealed record Message(string Id, string CustomerId, string Subject, string SentAt, bool Read);
