@@ -6,7 +6,10 @@ public sealed class Query
 
     public Query(Data.InMemoryConsumptionProvider provider) => _provider = provider;
 
-    public IReadOnlyList<ConsumptionReading> LatestConsumption() => _provider.Readings;
+    public IReadOnlyList<ConsumptionReading> LatestConsumption(string? contractId = null) =>
+        contractId is null
+            ? _provider.Readings
+            : _provider.Readings.Where(reading => reading.ContractId == contractId).ToArray();
 }
 
-public sealed record ConsumptionReading(string PeriodId, string CustomerId, double KilowattHours, string Period);
+public sealed record ConsumptionReading(string PeriodId, string ContractId, double KilowattHours, string Period);

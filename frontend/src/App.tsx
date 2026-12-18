@@ -4,10 +4,6 @@ import './App.css'
 
 const remoteApplications = [
   { id: 'customers', label: 'Customers', component: lazy(() => import('customers/CustomersApp')) },
-  { id: 'messages', label: 'Messages', component: lazy(() => import('messages/MessagesApp')) },
-  { id: 'contracts', label: 'Contracts', component: lazy(() => import('contracts/ContractsApp')) },
-  { id: 'consumption', label: 'Consumption', component: lazy(() => import('consumption/ConsumptionApp')) },
-  { id: 'bills', label: 'Bills', component: lazy(() => import('bills/BillsApp')) },
 ] as const
 
 type RemoteId = (typeof remoteApplications)[number]['id']

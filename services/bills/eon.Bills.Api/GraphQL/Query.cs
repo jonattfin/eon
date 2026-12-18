@@ -6,7 +6,10 @@ public sealed class Query
 
     public Query(Data.InMemoryBillProvider provider) => _provider = provider;
 
-    public IReadOnlyList<Bill> OpenBills() => _provider.Bills;
+    public IReadOnlyList<Bill> OpenBills(string? contractId = null) =>
+        contractId is null
+            ? _provider.Bills
+            : _provider.Bills.Where(bill => bill.ContractId == contractId).ToArray();
 }
 
-public sealed record Bill(string Id, string CustomerId, decimal Amount, string Status, string DueDate);
+public sealed record Bill(string Id, string ContractId, decimal Amount, string Status, string DueDate);

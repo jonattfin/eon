@@ -1,11 +1,15 @@
 import { ApolloClient, HttpLink, InMemoryCache, gql } from '@apollo/client'
 import { ApolloProvider, useQuery } from '@apollo/client/react'
-import { Box, ChakraProvider, Heading, Spinner, Text, defaultSystem } from '@chakra-ui/react'
+import { Badge, Box, ChakraProvider, Heading, Spinner, Stack, Text, defaultSystem } from '@chakra-ui/react'
 
-const MESSAGE_SUMMARY = gql`
-  query MessageSummary {
-    messageSummary {
-      unreadCount
+const MESSAGES = gql`
+  query CustomerMessages {
+    messages {
+      id
+      customerId
+      subject
+      sentAt
+      read
     }
   }
 `
@@ -15,33 +19,46 @@ const client = new ApolloClient({
   cache: new InMemoryCache(),
 })
 
-type MessageSummaryData = {
-  messageSummary: { unreadCount: number }
-}
+type Message = { id: string; customerId: string; subject: string; sentAt: string; read: boolean }
+type MessagesData = { messages: Message[] }
+type MessagesProps = { customerId?: string }
 
-function Messages() {
-  const { data, loading, error } = useQuery<MessageSummaryData>(MESSAGE_SUMMARY)
-  const unreadCount = data?.messageSummary.unreadCount
+function Messages({ customerId }: MessagesProps) {
+  const { data, loading, error } = useQuery<MessagesData>(MESSAGES)
+  const messages = (data?.messages ?? []).filter(message => !customerId || message.customerId === customerId)
+  const unreadCount = messages.filter(message => !message.read).length
+  const date = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' })
 
   return (
     <ChakraProvider value={defaultSystem}>
-      <Box maxW="640px" mx="auto" py={8} px={4}>
-        <Heading size="lg" mb={6}>Messages</Heading>
+      <Box bg="bg.panel" borderWidth="1px" borderColor="border" borderRadius="xl" p={{ base: 4, md: 6 }}>
+        <Stack direction="row" justify="space-between" align="center" mb={5}>
+          <Heading size="lg">Messages</Heading>
+          {!loading && <Badge colorPalette={unreadCount ? 'blue' : 'gray'}>{unreadCount} unread</Badge>}
+        </Stack>
         {error && <Text role="alert" color="red.600">{error.message}</Text>}
         {loading && <Spinner size="sm" />}
-        {unreadCount !== undefined && (
-          <Box p={6} bg="blue.50" borderWidth="1px" borderColor="blue.200" borderRadius="xl" textAlign="center">
-            <Heading size="2xl" color="blue.700">{unreadCount}</Heading>
-            <Text mt={1} color="blue.700" fontWeight="medium">Unread messages</Text>
-          </Box>
-        )}
+        {!loading && messages.length === 0 && <Text color="fg.muted">This customer has no messages.</Text>}
+        <Stack gap={3}>
+          {messages.map(message => (
+            <Box key={message.id} p={4} borderWidth="1px" borderColor="border" borderRadius="lg">
+              <Stack direction={{ base: 'column', sm: 'row' }} justify="space-between" align="start" gap={2}>
+                <Box>
+                  <Text fontWeight={message.read ? 'medium' : 'bold'}>{message.subject}</Text>
+                  <Text color="fg.muted" fontSize="sm">{date.format(new Date(message.sentAt))}</Text>
+                </Box>
+                <Badge colorPalette={message.read ? 'gray' : 'blue'}>{message.read ? 'Read' : 'Unread'}</Badge>
+              </Stack>
+            </Box>
+          ))}
+        </Stack>
       </Box>
     </ChakraProvider>
   )
 }
 
-function App() {
-  return <ApolloProvider client={client}><Messages /></ApolloProvider>
+function App(props: MessagesProps) {
+  return <ApolloProvider client={client}><Messages {...props} /></ApolloProvider>
 }
 
 export default App

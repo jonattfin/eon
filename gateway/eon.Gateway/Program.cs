@@ -26,11 +26,34 @@ public sealed class Query
     public GatewayStatus GatewayStatus() => new("eon-gateway", "Fusion composition pending");
     public Task<Customer> CurrentCustomer() => GetAsync<Customer>("customers", "{ currentCustomer { id name email status } }", "currentCustomer");
     public Task<IReadOnlyList<Customer>> Customers() => GetListAsync<Customer>("customers", "{ customers { id name email status } }", "customers");
-    public Task<MessageSummary> MessageSummary() => GetAsync<MessageSummary>("messages", "{ messageSummary { unreadCount } }", "messageSummary");
-    public Task<IReadOnlyList<Message>> Messages() => GetListAsync<Message>("messages", "{ messages { id customerId subject sentAt read } }", "messages");
-    public Task<IReadOnlyList<Contract>> Contracts() => GetListAsync<Contract>("contracts", "{ contracts { id customerId name status } }", "contracts");
-    public Task<IReadOnlyList<ConsumptionReading>> LatestConsumption() => GetListAsync<ConsumptionReading>("consumption", "{ latestConsumption { periodId customerId kilowattHours period } }", "latestConsumption");
-    public Task<IReadOnlyList<Bill>> OpenBills() => GetListAsync<Bill>("bills", "{ openBills { id customerId amount status dueDate } }", "openBills");
+    public async Task<MessageSummary> MessageSummary(string? customerId = null)
+    {
+        var messages = await Messages(customerId);
+        return new MessageSummary(messages.Count(message => !message.Read));
+    }
+
+    public async Task<IReadOnlyList<Message>> Messages(string? customerId = null)
+    {
+        var messages = await GetListAsync<Message>("messages", "{ messages { id customerId subject sentAt read } }", "messages");
+        return customerId is null ? messages : messages.Where(message => message.CustomerId == customerId).ToArray();
+    }
+    public async Task<IReadOnlyList<Contract>> Contracts(string? customerId = null)
+    {
+        var contracts = await GetListAsync<Contract>("contracts", "{ contracts { id customerId name status } }", "contracts");
+        return customerId is null ? contracts : contracts.Where(contract => contract.CustomerId == customerId).ToArray();
+    }
+
+    public async Task<IReadOnlyList<ConsumptionReading>> LatestConsumption(string? contractId = null)
+    {
+        var readings = await GetListAsync<ConsumptionReading>("consumption", "{ latestConsumption { periodId contractId kilowattHours period } }", "latestConsumption");
+        return contractId is null ? readings : readings.Where(reading => reading.ContractId == contractId).ToArray();
+    }
+
+    public async Task<IReadOnlyList<Bill>> OpenBills(string? contractId = null)
+    {
+        var bills = await GetListAsync<Bill>("bills", "{ openBills { id contractId amount status dueDate } }", "openBills");
+        return contractId is null ? bills : bills.Where(bill => bill.ContractId == contractId).ToArray();
+    }
 
     private async Task<T> GetAsync<T>(string service, string query, string field)
     {
@@ -61,5 +84,5 @@ public sealed record Customer(string Id, string Name, string Email, string Statu
 public sealed record MessageSummary(int UnreadCount);
 public sealed record Message(string Id, string CustomerId, string Subject, string SentAt, bool Read);
 public sealed record Contract(string Id, string CustomerId, string Name, string Status);
-public sealed record ConsumptionReading(string PeriodId, string CustomerId, double KilowattHours, string Period);
-public sealed record Bill(string Id, string CustomerId, decimal Amount, string Status, string DueDate);
+public sealed record ConsumptionReading(string PeriodId, string ContractId, double KilowattHours, string Period);
+public sealed record Bill(string Id, string ContractId, decimal Amount, string Status, string DueDate);
