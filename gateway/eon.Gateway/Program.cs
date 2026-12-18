@@ -66,13 +66,13 @@ public sealed class Query
     }
     public async Task<IReadOnlyList<Contract>> Contracts(string? customerId = null)
     {
-        var contracts = await GetListAsync<Contract>("contracts", "{ contracts { id customerId name status } }", "contracts");
+        var contracts = await GetListAsync<Contract>("contracts", "{ contracts { id customerId name status contractType } }", "contracts");
         return customerId is null ? contracts : contracts.Where(contract => contract.CustomerId == customerId).ToArray();
     }
 
     public async Task<IReadOnlyList<ConsumptionReading>> LatestConsumption(string? contractId = null)
     {
-        var readings = await GetListAsync<ConsumptionReading>("consumption", "{ latestConsumption { periodId contractId kilowattHours period } }", "latestConsumption");
+        var readings = await GetListAsync<ConsumptionReading>("consumption", "{ latestConsumption { periodId contractId kilowattHours period contractType unit } }", "latestConsumption");
         return contractId is null ? readings : readings.Where(reading => reading.ContractId == contractId).ToArray();
     }
 
@@ -116,6 +116,12 @@ public sealed record CustomerPage(
     int TotalPages);
 public sealed record MessageSummary(int UnreadCount);
 public sealed record Message(string Id, string CustomerId, string Subject, string SentAt, bool Read);
-public sealed record Contract(string Id, string CustomerId, string Name, string Status);
-public sealed record ConsumptionReading(string PeriodId, string ContractId, double KilowattHours, string Period);
+public sealed record Contract(string Id, string CustomerId, string Name, string Status, string ContractType = "ELECTRICITY");
+public sealed record ConsumptionReading(
+    string PeriodId,
+    string ContractId,
+    double KilowattHours,
+    string Period,
+    string ContractType = "ELECTRICITY",
+    string Unit = "kWh");
 public sealed record Bill(string Id, string ContractId, decimal Amount, string Status, string DueDate);

@@ -12,6 +12,7 @@ const CONTRACTS = gql`
       id
       name
       status
+      contractType
     }
   }
 `
@@ -21,7 +22,7 @@ const client = new ApolloClient({
   cache: new InMemoryCache(),
 })
 
-type Contract = { id: string; name: string; status: string }
+type Contract = { id: string; name: string; status: string; contractType: string }
 type ContractsData = { contracts: Contract[] }
 type ContractsProps = { customerId?: string }
 type ContractDetail = 'bills' | 'consumption'
@@ -35,7 +36,7 @@ function Contracts({ customerId }: ContractsProps) {
 
   return (
     <ChakraProvider value={defaultSystem}>
-      <Box bg="bg.panel" borderWidth="1px" borderColor="border" borderRadius="xl" p={{ base: 4, md: 6 }}>
+      <Box bg="white" borderWidth="1px" borderColor="#e5e7eb" borderRadius="20px" p={{ base: 4, md: 6 }} boxShadow="0 10px 30px rgba(27,32,40,.05)">
         <Stack gap={1} mb={5}>
           <Heading size="lg">Contracts</Heading>
           <Text color="fg.muted">Choose a contract to view its bills and consumption.</Text>
@@ -52,7 +53,12 @@ function Contracts({ customerId }: ContractsProps) {
                   <Button
                     key={contract.id}
                     variant={selected ? 'solid' : 'outline'}
-                    colorPalette={selected ? 'green' : 'gray'}
+                    colorPalette={selected ? 'gray' : 'gray'}
+                    bg={selected ? '#1b2028' : 'white'}
+                    color={selected ? 'white' : '#1b2028'}
+                    borderColor={selected ? '#1b2028' : '#e5e7eb'}
+                    borderRadius="14px"
+                    boxShadow={selected ? '0 8px 20px rgba(27,32,40,.12)' : 'none'}
                     justifyContent="space-between"
                     h="auto"
                     p={4}
@@ -60,7 +66,9 @@ function Contracts({ customerId }: ContractsProps) {
                   >
                     <Box textAlign="left">
                       <Text fontWeight="bold">{contract.name}</Text>
-                      <Text fontSize="xs" color={selected ? 'whiteAlpha.700' : 'fg.muted'}>{contract.id}</Text>
+                      <Text fontSize="xs" color={selected ? 'whiteAlpha.700' : 'fg.muted'}>
+                        {contract.contractType === 'GAS' ? 'Gas' : 'Energy'} · {contract.id}
+                      </Text>
                     </Box>
                     <Badge colorPalette={contract.status === 'ACTIVE' ? 'green' : contract.status === 'PENDING' ? 'yellow' : 'gray'}>
                       {contract.status}
@@ -72,10 +80,10 @@ function Contracts({ customerId }: ContractsProps) {
 
             <Box borderTopWidth="1px" borderColor="border" pt={5}>
               <HStack gap={2} mb={4}>
-                <Button size="sm" variant={detail === 'bills' ? 'solid' : 'ghost'} colorPalette="green" onClick={() => setDetail('bills')}>
+                <Button size="sm" variant={detail === 'bills' ? 'solid' : 'ghost'} colorPalette="gray" borderRadius="full" onClick={() => setDetail('bills')}>
                   Bills
                 </Button>
-                <Button size="sm" variant={detail === 'consumption' ? 'solid' : 'ghost'} colorPalette="green" onClick={() => setDetail('consumption')}>
+                <Button size="sm" variant={detail === 'consumption' ? 'solid' : 'ghost'} colorPalette="gray" borderRadius="full" onClick={() => setDetail('consumption')}>
                   Consumption
                 </Button>
               </HStack>

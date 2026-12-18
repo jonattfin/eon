@@ -193,22 +193,25 @@ function CustomerDetail({ customerId }: { customerId: string }) {
         <div>
           <span className="eyebrow">Customer profile</span>
           <h1>{customer.name}</h1>
-          <p>{customer.email} <span aria-hidden="true">·</span> {customer.id}</p>
+          <p>{customer.email}</p>
         </div>
-        <Status value={customer.status} />
+        <div className="customer-hero-meta">
+          <Status value={customer.status} />
+          <span>{customer.id}</span>
+        </div>
       </div>
 
       <div className="account-grid">
-        <div className="account-primary">
-          <Suspense fallback={<div className="module-loading">Loading contracts, bills, and consumption…</div>}>
-            <ContractsApp customerId={customer.id} />
-          </Suspense>
-        </div>
         <aside className="account-secondary">
           <Suspense fallback={<div className="module-loading">Loading messages…</div>}>
             <MessagesApp customerId={customer.id} />
           </Suspense>
         </aside>
+        <div className="account-primary">
+          <Suspense fallback={<div className="module-loading">Loading contracts, bills, and consumption…</div>}>
+            <ContractsApp customerId={customer.id} />
+          </Suspense>
+        </div>
       </div>
     </section>
   )
