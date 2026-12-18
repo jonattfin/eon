@@ -4,6 +4,8 @@ namespace eon.Consumption.Api.Data;
 
 public sealed class InMemoryConsumptionProvider
 {
+    private static readonly int HistoryYear = DateTime.UtcNow.Year - 1;
+
     public IReadOnlyList<ConsumptionReading> Readings { get; } =
     [
         ..Enumerable.Range(1, 100).SelectMany(index =>
@@ -18,7 +20,7 @@ public sealed class InMemoryConsumptionProvider
                     ? 0.68 + ((month * 7 + offset * 3) % 9) / 100d
                     : 0.82 + ((month * 7 + offset * 3) % 17) / 100d;
                 var value = month == 12 ? decemberValue : Math.Round(decemberValue * variation, 1);
-                return new ConsumptionReading($"period-{customerId}-{month:00}", customerId, value, $"2026-{month:00}");
+                return new ConsumptionReading($"period-{customerId}-{HistoryYear}-{month:00}", customerId, value, $"{HistoryYear}-{month:00}");
             })
             .ToArray();
 }

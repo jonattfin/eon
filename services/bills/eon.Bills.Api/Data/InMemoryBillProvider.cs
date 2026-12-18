@@ -4,6 +4,8 @@ namespace eon.Bills.Api.Data;
 
 public sealed class InMemoryBillProvider
 {
+    private static readonly int HistoryYear = DateTime.UtcNow.Year - 1;
+
     public IReadOnlyList<Bill> Bills { get; } =
     [
         ..Enumerable.Range(1, 100).SelectMany(index =>
@@ -20,7 +22,7 @@ public sealed class InMemoryBillProvider
                         ? 0.68m + ((month * 7 + offset * 3) % 9) / 100m
                         : 0.82m + ((month * 7 + offset * 3) % 17) / 100m), 2);
                 var status = month == 12 ? (offset % 4 == 3 ? "OVERDUE" : "OPEN") : "PAID";
-                return new Bill($"bill-{customerId}-{month:00}", customerId, amount, status, $"2026-{month:00}-{10 + (offset % 15):00}");
+                return new Bill($"bill-{customerId}-{HistoryYear}-{month:00}", customerId, amount, status, $"{HistoryYear}-{month:00}-{10 + (offset % 15):00}");
             })
             .ToArray();
 }

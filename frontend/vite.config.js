@@ -17,11 +17,29 @@ export default defineConfig({
         consumption: remote(process.env.VITE_CONSUMPTION_REMOTE || '/consumption'),
         bills: remote(process.env.VITE_BILLS_REMOTE || '/bills'),
       },
-      shared: ['react', 'react-dom', '@emotion/react', '@chakra-ui/react', '@apollo/client', 'graphql'],
+      shared: [
+        'react',
+        'react-dom',
+        '@emotion/react',
+        '@chakra-ui/react',
+        '@chakra-ui/charts',
+        '@apollo/client',
+        'graphql',
+        'recharts',
+      ],
     }),
   ],
   resolve: {
-    dedupe: ['react', 'react-dom', '@emotion/react', '@chakra-ui/react', '@apollo/client', 'graphql'],
+    dedupe: [
+      'react',
+      'react-dom',
+      '@emotion/react',
+      '@chakra-ui/react',
+      '@chakra-ui/charts',
+      '@apollo/client',
+      'graphql',
+      'recharts',
+    ],
   },
   server: {
     fs: {

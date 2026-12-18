@@ -14,11 +14,13 @@
   },
   "dependencies": {
     "@apollo/client": "^4.3.12",
+    "@chakra-ui/charts": "^3.38.0",
     "@chakra-ui/react": "^3.38.0",
     "@emotion/react": "^11.14.0",
     "graphql": "^16.15.0",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "recharts": "^3.11.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
