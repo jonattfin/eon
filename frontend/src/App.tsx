@@ -9,7 +9,7 @@ const remoteApplications = [
 type RemoteId = (typeof remoteApplications)[number]['id']
 
 function readRemoteFromHash(): RemoteId {
-  const hash = window.location.hash.slice(1)
+  const hash = window.location.hash.slice(1).split('/')[0]
   return remoteApplications.find(remote => remote.id === hash)?.id ?? 'customers'
 }
 

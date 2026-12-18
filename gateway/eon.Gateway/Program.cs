@@ -26,6 +26,33 @@ public sealed class Query
     public GatewayStatus GatewayStatus() => new("eon-gateway", "Fusion composition pending");
     public Task<Customer> CurrentCustomer() => GetAsync<Customer>("customers", "{ currentCustomer { id name email status } }", "currentCustomer");
     public Task<IReadOnlyList<Customer>> Customers() => GetListAsync<Customer>("customers", "{ customers { id name email status } }", "customers");
+    public async Task<Customer?> Customer(string id)
+    {
+        var response = await PostGraphQlAsync(
+            "customers",
+            "query Customer($id: String!) { customer(id: $id) { id name email status } }",
+            new { id });
+        var customer = response.GetProperty("data").GetProperty("customer");
+        return customer.ValueKind == JsonValueKind.Null ? null : customer.Deserialize<Customer>(JsonOptions);
+    }
+
+    public async Task<CustomerPage> CustomerPage(string? search = null, int page = 1, int pageSize = 10)
+    {
+        const string query = """
+            query CustomerPage($search: String, $page: Int!, $pageSize: Int!) {
+              customerPage(search: $search, page: $page, pageSize: $pageSize) {
+                items { id name email status }
+                totalCount
+                page
+                pageSize
+                totalPages
+              }
+            }
+            """;
+        var response = await PostGraphQlAsync("customers", query, new { search, page, pageSize });
+        return response.GetProperty("data").GetProperty("customerPage").Deserialize<CustomerPage>(JsonOptions)!;
+    }
+
     public async Task<MessageSummary> MessageSummary(string? customerId = null)
     {
         var messages = await Messages(customerId);
@@ -67,10 +94,10 @@ public sealed class Query
         return response.GetProperty("data").GetProperty(field).Deserialize<List<T>>(JsonOptions)!;
     }
 
-    private async Task<JsonElement> PostGraphQlAsync(string service, string query)
+    private async Task<JsonElement> PostGraphQlAsync(string service, string query, object? variables = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, $"http://{service}/graphql");
-        request.Content = JsonContent.Create(new { query });
+        request.Content = JsonContent.Create(new { query, variables });
 
         using var response = await _httpClientFactory.CreateClient().SendAsync(request);
         var json = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -81,6 +108,12 @@ public sealed class Query
 
 public sealed record GatewayStatus(string Name, string Status);
 public sealed record Customer(string Id, string Name, string Email, string Status);
+public sealed record CustomerPage(
+    IReadOnlyList<Customer> Items,
+    int TotalCount,
+    int Page,
+    int PageSize,
+    int TotalPages);
 public sealed record MessageSummary(int UnreadCount);
 public sealed record Message(string Id, string CustomerId, string Subject, string SentAt, bool Read);
 public sealed record Contract(string Id, string CustomerId, string Name, string Status);
