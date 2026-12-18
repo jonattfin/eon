@@ -31,7 +31,7 @@ function Messages({ customerId }: MessagesProps) {
 
   return (
     <ChakraProvider value={defaultSystem}>
-      <Box bg="bg.panel" borderWidth="1px" borderColor="border" borderRadius="xl" p={{ base: 4, md: 6 }}>
+      <Box bg="white" borderWidth="1px" borderColor="#e5e7eb" borderRadius="20px" p={{ base: 4, md: 6 }} boxShadow="0 10px 30px rgba(27,32,40,.05)">
         <Stack direction="row" justify="space-between" align="center" mb={5}>
           <Heading size="lg">Messages</Heading>
           {!loading && <Badge colorPalette={unreadCount ? 'blue' : 'gray'}>{unreadCount} unread</Badge>}
@@ -41,7 +41,7 @@ function Messages({ customerId }: MessagesProps) {
         {!loading && messages.length === 0 && <Text color="fg.muted">This customer has no messages.</Text>}
         <Stack gap={3}>
           {messages.map(message => (
-            <Box key={message.id} p={4} borderWidth="1px" borderColor="border" borderRadius="lg">
+            <Box key={message.id} p={4} borderWidth="1px" borderColor="#e5e7eb" borderRadius="14px" bg={message.read ? 'white' : '#fafafa'}>
               <Stack direction={{ base: 'column', sm: 'row' }} justify="space-between" align="start" gap={2}>
                 <Box>
                   <Text fontWeight={message.read ? 'medium' : 'bold'}>{message.subject}</Text>

@@ -12,4 +12,10 @@ public sealed class Query
             : _provider.Readings.Where(reading => reading.ContractId == contractId).ToArray();
 }
 
-public sealed record ConsumptionReading(string PeriodId, string ContractId, double KilowattHours, string Period);
+public sealed record ConsumptionReading(
+    string PeriodId,
+    string ContractId,
+    double KilowattHours,
+    string Period,
+    string ContractType = "ELECTRICITY",
+    string Unit = "kWh");

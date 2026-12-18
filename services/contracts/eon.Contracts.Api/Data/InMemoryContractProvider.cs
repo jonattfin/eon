@@ -11,7 +11,7 @@ public sealed class InMemoryContractProvider
 
     private static IReadOnlyList<Contract> CreateContracts() =>
         Enumerable.Range(1, 100)
-            .Select(index =>
+            .SelectMany(index =>
             {
                 var plan = (index % 3) switch
                 {
@@ -20,7 +20,11 @@ public sealed class InMemoryContractProvider
                     _ => "Residential electricity plan"
                 };
                 var status = index is 8 or 48 or 88 ? "CANCELLED" : index % 20 == 0 ? "PENDING" : "ACTIVE";
-                return new Contract($"contract-{index}", $"customer-{index}", plan, status);
+                return new[]
+                {
+                    new Contract($"contract-{index}", $"customer-{index}", plan, status, "ELECTRICITY"),
+                    new Contract($"gas-contract-{index}", $"customer-{index}", "Residential natural gas plan", status, "GAS")
+                };
             })
             .ToArray();
 }
