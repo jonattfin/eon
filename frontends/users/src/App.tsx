@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Badge, Box, ChakraProvider, Heading, Spinner, Stack, Text, defaultSystem } from '@chakra-ui/react'
-import './App.css'
 
 function App() {
   const [users, setUsers] = useState<{ id: string; name: string; email: string; status: string }[]>([])

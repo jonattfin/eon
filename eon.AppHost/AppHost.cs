@@ -30,26 +30,31 @@ var gateway = builder.AddDotnetProject("gateway", "../gateway/eon.Gateway/eon.Ga
     .WithExternalHttpEndpoints();
 
 var usersFrontend = builder.AddViteApp("users-frontend", "../frontends/users")
+    .WithHttpEndpoint(port: 31981)
     .WithReference(users)
     .WithReference(gateway)
     .WaitFor(users);
 
 var messagesFrontend = builder.AddViteApp("messages-frontend", "../frontends/messages")
+    .WithHttpEndpoint(port: 31982)
     .WithReference(messages)
     .WithReference(gateway)
     .WaitFor(messages);
 
 var contractsFrontend = builder.AddViteApp("contracts-frontend", "../frontends/contracts")
+    .WithHttpEndpoint(port: 31983)
     .WithReference(contracts)
     .WithReference(gateway)
     .WaitFor(contracts);
 
 var consumptionFrontend = builder.AddViteApp("consumption-frontend", "../frontends/consumption")
+    .WithHttpEndpoint(port: 31984)
     .WithReference(consumption)
     .WithReference(gateway)
     .WaitFor(consumption);
 
 var billsFrontend = builder.AddViteApp("bills-frontend", "../frontends/bills")
+    .WithHttpEndpoint(port: 31985)
     .WithReference(bills)
     .WithReference(gateway)
     .WaitFor(bills);
