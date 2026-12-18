@@ -6,8 +6,9 @@ import { useMemo } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 const OPEN_BILLS = gql`
-  query OpenBills {
-    openBills {
+  query OpenBills($contractId: String) {
+    openBills(contractId: $contractId) {
+      id
       amount
       dueDate
     }
@@ -20,15 +21,16 @@ const client = new ApolloClient({
 })
 
 type OpenBillsData = {
-  openBills: { amount: number; dueDate: string }[]
+  openBills: { id: string; amount: number; dueDate: string }[]
 }
+type BillsProps = { contractId?: string }
 
 const EMPTY_BILLS: OpenBillsData['openBills'] = []
 const LAST_YEAR = String(new Date().getFullYear() - 1)
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-function Bills() {
-  const { data, loading, error } = useQuery<OpenBillsData>(OPEN_BILLS)
+function Bills({ contractId }: BillsProps) {
+  const { data, loading, error } = useQuery<OpenBillsData>(OPEN_BILLS, { variables: { contractId } })
   const bills = data?.openBills ?? EMPTY_BILLS
   const year = bills[0]?.dueDate.slice(0, 4) ?? LAST_YEAR
   const monthlyBills = useMemo(() => {
@@ -95,8 +97,8 @@ function Bills() {
   )
 }
 
-function App() {
-  return <ApolloProvider client={client}><Bills /></ApolloProvider>
+function App(props: BillsProps) {
+  return <ApolloProvider client={client}><Bills {...props} /></ApolloProvider>
 }
 
 export default App

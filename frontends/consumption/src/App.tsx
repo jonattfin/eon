@@ -6,8 +6,9 @@ import { useMemo } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 const LATEST_CONSUMPTION = gql`
-  query LatestConsumption {
-    latestConsumption {
+  query LatestConsumption($contractId: String) {
+    latestConsumption(contractId: $contractId) {
+      periodId
       kilowattHours
       period
     }
@@ -20,15 +21,16 @@ const client = new ApolloClient({
 })
 
 type LatestConsumptionData = {
-  latestConsumption: { kilowattHours: number; period: string }[]
+  latestConsumption: { periodId: string; kilowattHours: number; period: string }[]
 }
+type ConsumptionProps = { contractId?: string }
 
 const EMPTY_READINGS: LatestConsumptionData['latestConsumption'] = []
 const LAST_YEAR = String(new Date().getFullYear() - 1)
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-function Consumption() {
-  const { data, loading, error } = useQuery<LatestConsumptionData>(LATEST_CONSUMPTION)
+function Consumption({ contractId }: ConsumptionProps) {
+  const { data, loading, error } = useQuery<LatestConsumptionData>(LATEST_CONSUMPTION, { variables: { contractId } })
   const readings = data?.latestConsumption ?? EMPTY_READINGS
   const year = readings[0]?.period.slice(0, 4) ?? LAST_YEAR
   const monthlyConsumption = useMemo(() => {
@@ -96,8 +98,8 @@ function Consumption() {
   )
 }
 
-function App() {
-  return <ApolloProvider client={client}><Consumption /></ApolloProvider>
+function App(props: ConsumptionProps) {
+  return <ApolloProvider client={client}><Consumption {...props} /></ApolloProvider>
 }
 
 export default App

@@ -6,8 +6,13 @@ public sealed class Query
 
     public Query(Data.InMemoryMessageProvider provider) => _provider = provider;
 
-    public IReadOnlyList<Message> Messages() => _provider.Messages;
-    public MessageSummary MessageSummary() => new(_provider.Messages.Count(m => !m.Read));
+    public IReadOnlyList<Message> Messages(string? customerId = null) =>
+        customerId is null
+            ? _provider.Messages
+            : _provider.Messages.Where(message => message.CustomerId == customerId).ToArray();
+
+    public MessageSummary MessageSummary(string? customerId = null) =>
+        new(Messages(customerId).Count(message => !message.Read));
 }
 
 public sealed record MessageSummary(int UnreadCount);
