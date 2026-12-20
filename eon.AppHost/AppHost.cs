@@ -1,18 +1,39 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
+var postgres = builder.AddPostgres("postgres")
+    .WithDataVolume("eon-postgres-data");
+
+var customersDb = postgres.AddDatabase("customersdb");
+var messagesDb = postgres.AddDatabase("messagesdb");
+var contractsDb = postgres.AddDatabase("contractsdb");
+var consumptionDb = postgres.AddDatabase("consumptiondb");
+var billsDb = postgres.AddDatabase("billsdb");
+
 var customers = builder.AddDotnetProject("customers", "../services/customers/eon.Customers.Api/eon.Customers.Api.csproj")
+    .WithReference(customersDb)
+    .WaitFor(customersDb)
+    .WithEnvironment("EON_SEED_CUSTOMERS", "true")
+    .WithEnvironment("EON_CUSTOMER_COUNT", "100000")
     .WithHttpHealthCheck("/health");
 
 var messages = builder.AddDotnetProject("messages", "../services/messages/eon.Messages.Api/eon.Messages.Api.csproj")
+    .WithReference(messagesDb)
+    .WaitFor(messagesDb)
     .WithHttpHealthCheck("/health");
 
 var contracts = builder.AddDotnetProject("contracts", "../services/contracts/eon.Contracts.Api/eon.Contracts.Api.csproj")
+    .WithReference(contractsDb)
+    .WaitFor(contractsDb)
     .WithHttpHealthCheck("/health");
 
 var consumption = builder.AddDotnetProject("consumption", "../services/consumption/eon.Consumption.Api/eon.Consumption.Api.csproj")
+    .WithReference(consumptionDb)
+    .WaitFor(consumptionDb)
     .WithHttpHealthCheck("/health");
 
 var bills = builder.AddDotnetProject("bills", "../services/bills/eon.Bills.Api/eon.Bills.Api.csproj")
+    .WithReference(billsDb)
+    .WaitFor(billsDb)
     .WithHttpHealthCheck("/health");
 
 var gateway = builder.AddDotnetProject("gateway", "../gateway/eon.Gateway/eon.Gateway.csproj")

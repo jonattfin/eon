@@ -1,18 +1,28 @@
+using eon.Messages.Api.Data;
+using Microsoft.EntityFrameworkCore;
+
 namespace eon.Messages.Api.GraphQL;
 
-public sealed class Query
+public sealed class Query(MessageDbContext dbContext)
 {
-    private readonly Data.InMemoryMessageProvider _provider;
+    public async Task<IReadOnlyList<Message>> Messages(string? customerId = null, CancellationToken cancellationToken = default)
+    {
+        var messages = dbContext.Messages.AsNoTracking();
+        if (customerId is not null)
+            messages = messages.Where(x => x.CustomerId == customerId);
+        return await messages.OrderByDescending(x => x.SentAt)
+            .Select(x => new Message(x.Id, x.CustomerId, x.Subject, x.SentAt, x.Read))
+            .Take(100)
+            .ToListAsync(cancellationToken);
+    }
 
-    public Query(Data.InMemoryMessageProvider provider) => _provider = provider;
-
-    public IReadOnlyList<Message> Messages(string? customerId = null) =>
-        customerId is null
-            ? _provider.Messages
-            : _provider.Messages.Where(message => message.CustomerId == customerId).ToArray();
-
-    public MessageSummary MessageSummary(string? customerId = null) =>
-        new(Messages(customerId).Count(message => !message.Read));
+    public async Task<MessageSummary> MessageSummary(string? customerId = null, CancellationToken cancellationToken = default)
+    {
+        var messages = dbContext.Messages.AsNoTracking();
+        if (customerId is not null)
+            messages = messages.Where(x => x.CustomerId == customerId);
+        return new MessageSummary(await messages.CountAsync(x => !x.Read, cancellationToken));
+    }
 }
 
 public sealed record MessageSummary(int UnreadCount);

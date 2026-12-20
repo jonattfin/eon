@@ -1,40 +1,55 @@
+using eon.Customers.Api.Data;
+using Microsoft.EntityFrameworkCore;
+
 namespace eon.Customers.Api.GraphQL;
 
-public sealed class Query
+public sealed class Query(CustomerDbContext dbContext)
 {
-    private readonly Data.InMemoryCustomerProvider _provider;
+    public async Task<IReadOnlyList<Customer>> Customers(CancellationToken cancellationToken)
+        => await dbContext.Customers.AsNoTracking()
+            .OrderBy(x => x.Id)
+            .Select(x => new Customer(x.Id, x.Name, x.Email, x.Status, x.Address, x.Phone))
+            .Take(100)
+            .ToListAsync(cancellationToken);
 
-    public Query(Data.InMemoryCustomerProvider provider) => _provider = provider;
+    public async Task<Customer?> Customer(string id, CancellationToken cancellationToken)
+        => await dbContext.Customers.AsNoTracking()
+            .Where(x => x.Id == id)
+            .Select(x => new Customer(x.Id, x.Name, x.Email, x.Status, x.Address, x.Phone))
+            .FirstOrDefaultAsync(cancellationToken);
 
-    public IReadOnlyList<Customer> Customers() => _provider.Customers;
-    public Customer? Customer(string id) => _provider.Customers.FirstOrDefault(customer => customer.Id == id);
-
-    public CustomerPage CustomerPage(string? search = null, int page = 1, int pageSize = 10)
+    public async Task<CustomerPage> CustomerPage(string? search = null, int page = 1, int pageSize = 10, CancellationToken cancellationToken = default)
     {
-        var matches = _provider.Customers.AsEnumerable();
+        var matches = dbContext.Customers.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(search))
         {
             var term = search.Trim();
-            matches = matches.Where(customer =>
-                customer.Id.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                customer.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                customer.Email.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                customer.Status.Contains(term, StringComparison.OrdinalIgnoreCase));
+            matches = matches.Where(x =>
+                EF.Functions.ILike(x.Id, $"%{term}%") ||
+                EF.Functions.ILike(x.Name, $"%{term}%") ||
+                EF.Functions.ILike(x.Email, $"%{term}%") ||
+                EF.Functions.ILike(x.Status, $"%{term}%"));
         }
 
-        var matchingCustomers = matches.ToArray();
+        var totalCount = await matches.CountAsync(cancellationToken);
         var safePageSize = Math.Clamp(pageSize, 1, 100);
-        var totalPages = Math.Max(1, (int)Math.Ceiling(matchingCustomers.Length / (double)safePageSize));
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)safePageSize));
         var safePage = Math.Clamp(page, 1, totalPages);
-        var items = matchingCustomers
+        var items = await matches
+            .OrderBy(x => x.Id)
             .Skip((safePage - 1) * safePageSize)
             .Take(safePageSize)
-            .ToArray();
+            .Select(x => new Customer(x.Id, x.Name, x.Email, x.Status, x.Address, x.Phone))
+            .ToListAsync(cancellationToken);
 
-        return new CustomerPage(items, matchingCustomers.Length, safePage, safePageSize, totalPages);
+        return new CustomerPage(items, totalCount, safePage, safePageSize, totalPages);
     }
 
-    public Customer CurrentCustomer() => _provider.Customers[0];
+    public async Task<Customer> CurrentCustomer(CancellationToken cancellationToken)
+        => await dbContext.Customers.AsNoTracking()
+            .OrderBy(x => x.Id)
+            .Select(x => new Customer(x.Id, x.Name, x.Email, x.Status, x.Address, x.Phone))
+            .FirstAsync(cancellationToken);
 }
 
 public sealed record Customer(string Id, string Name, string Email, string Status, string Address, string Phone);
