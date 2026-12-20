@@ -46,6 +46,43 @@ class RemoteErrorBoundary extends Component<ErrorBoundaryProps, { failed: boolea
 
 function App() {
   const [activeRemoteId, setActiveRemoteId] = useState<RemoteId>(readRemoteFromHash)
+  const [systemStatus, setSystemStatus] = useState<'checking' | 'operational' | 'degraded' | 'offline'>('checking')
+  const [healthDetails, setHealthDetails] = useState('')
+
+  useEffect(() => {
+    let disposed = false
+
+    const checkHealth = async () => {
+      try {
+        const response = await fetch('/system-health', { cache: 'no-store' })
+        if (!response.ok) throw new Error('Health endpoint unavailable')
+        const health = await response.json() as {
+          status: 'operational' | 'degraded' | 'offline'
+          healthyCount: number
+          totalCount: number
+          services: { service: string; healthy: boolean }[]
+        }
+        if (disposed) return
+        setSystemStatus(health.status)
+        setHealthDetails(`${health.healthyCount}/${health.totalCount} services healthy: ${health.services
+          .filter(service => !service.healthy)
+          .map(service => service.service)
+          .join(', ') || 'all systems operational'}`)
+      } catch {
+        if (!disposed) {
+          setSystemStatus('offline')
+          setHealthDetails('The system health endpoint could not be reached')
+        }
+      }
+    }
+
+    void checkHealth()
+    const interval = window.setInterval(() => void checkHealth(), 30_000)
+    return () => {
+      disposed = true
+      window.clearInterval(interval)
+    }
+  }, [])
 
   useEffect(() => {
     const handleHashChange = () => setActiveRemoteId(readRemoteFromHash())
@@ -80,7 +117,18 @@ function App() {
           ))}
         </nav>
 
-        <div className="header-status"><span className="status-dot" />All systems operational</div>
+        <div
+          className={`header-status ${systemStatus}`}
+          role="status"
+          title={healthDetails}
+          aria-label={healthDetails || 'Checking system health'}
+        >
+          <span className="status-dot" />
+          {systemStatus === 'operational' && 'All systems operational'}
+          {systemStatus === 'degraded' && 'Some systems degraded'}
+          {systemStatus === 'offline' && 'Systems offline'}
+          {systemStatus === 'checking' && 'Checking systems'}
+        </div>
       </header>
 
       <main className="shell-content">

@@ -13,6 +13,7 @@ const CONTRACTS = gql`
       name
       status
       contractType
+      address
     }
   }
 `
@@ -22,7 +23,7 @@ const client = new ApolloClient({
   cache: new InMemoryCache(),
 })
 
-type Contract = { id: string; name: string; status: string; contractType: string }
+type Contract = { id: string; name: string; status: string; contractType: string; address: string }
 type ContractsData = { contracts: Contract[] }
 type ContractsProps = { customerId?: string }
 type ContractDetail = 'bills' | 'consumption'
@@ -68,6 +69,9 @@ function Contracts({ customerId }: ContractsProps) {
                       <Text fontWeight="bold">{contract.name}</Text>
                       <Text fontSize="xs" color={selected ? 'whiteAlpha.700' : 'fg.muted'}>
                         {contract.contractType === 'GAS' ? 'Gas' : 'Energy'} · {contract.id}
+                      </Text>
+                      <Text fontSize="xs" color={selected ? 'whiteAlpha.700' : 'fg.muted'} mt={1}>
+                        {contract.address}
                       </Text>
                     </Box>
                     <Badge colorPalette={contract.status === 'ACTIVE' ? 'green' : contract.status === 'PENDING' ? 'yellow' : 'gray'}>

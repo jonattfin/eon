@@ -37,7 +37,9 @@ public sealed class InMemoryCustomerProvider
                     }
                     : $"{firstName} {lastName}";
                 var normalizedName = name.Replace(" ", ".").ToLowerInvariant();
-                return new Customer($"customer-{index}", name, $"{normalizedName}@example.com", status);
+                var address = $"{100 + index} {lastName} Street, Springfield";
+                var phone = $"+1 555-{100 + index:000}-{1000 + index:0000}";
+                return new Customer($"customer-{index}", name, $"{normalizedName}@example.com", status, address, phone);
             })
             .ToArray();
     }

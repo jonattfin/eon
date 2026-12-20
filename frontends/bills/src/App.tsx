@@ -38,6 +38,7 @@ const YEAR_COLORS = [
 function Bills({ contractId }: BillsProps) {
   const { data, loading, error } = useQuery<OpenBillsData>(OPEN_BILLS, { variables: { contractId } })
   const bills = data?.openBills ?? EMPTY_BILLS
+  const recentBills = [...bills].sort((a, b) => b.dueDate.localeCompare(a.dueDate)).slice(0, 10)
   const { monthlyBills, years } = useMemo(() => {
     const foundYears = Array.from(new Set(bills.map(bill => bill.dueDate.slice(0, 4))))
       .sort()
@@ -63,6 +64,41 @@ function Bills({ contractId }: BillsProps) {
     maximumFractionDigits: 0,
   })
   const total = bills.reduce((sum, bill) => sum + bill.amount, 0)
+
+  const downloadPdf = (bill: OpenBillsData['openBills'][number]) => {
+    const text = `Bill ${bill.id}\nDue date ${bill.dueDate}\nAmount ${currency.format(bill.amount)}`
+    const escaped = text
+      .replaceAll('\\', '\\\\')
+      .replaceAll('(', '\\(')
+      .replaceAll(')', '\\)')
+      .replaceAll('\n', ') Tj\n0 -18 Td\n(')
+    const stream = `BT /F1 16 Tf 72 740 Td (${escaped}) Tj ET`
+    const objects = [
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+      `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+    ]
+    let pdf = '%PDF-1.4\n'
+    const offsets = [0]
+    objects.forEach((object, index) => {
+      offsets.push(pdf.length)
+      pdf += `${index + 1} 0 obj\n${object}\nendobj\n`
+    })
+    const xrefOffset = pdf.length
+    pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
+    for (let index = 1; index < offsets.length; index += 1) {
+      pdf += `${offsets[index].toString().padStart(10, '0')} 00000 n \n`
+    }
+    pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`
+    const url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `${bill.id}.pdf`
+    link.click()
+    URL.revokeObjectURL(url)
+  }
 
   return (
     <ChakraProvider value={defaultSystem}>
@@ -131,6 +167,29 @@ function Bills({ contractId }: BillsProps) {
                 </AreaChart>
               </ResponsiveContainer>
             </Chart.Root>
+            <Box mt={8} pt={6} borderTopWidth="1px" borderColor="#e5e7eb">
+              <Heading size="md" mb={4}>Recent bills</Heading>
+              <Stack gap={2}>
+                {recentBills.map(bill => (
+                  <HStack key={bill.id} justify="space-between" gap={4} borderWidth="1px" borderColor="#e5e7eb" borderRadius="12px" px={4} py={3}>
+                    <Box>
+                      <Text fontWeight="bold">{bill.dueDate}</Text>
+                      <Text fontSize="xs" color="fg.muted">{bill.id}</Text>
+                    </Box>
+                    <HStack gap={3}>
+                      <Text fontWeight="bold">{currency.format(bill.amount)}</Text>
+                      <button
+                        type="button"
+                        onClick={() => downloadPdf(bill)}
+                        style={{ border: '1px solid #cfd6ce', borderRadius: '8px', background: '#fff', padding: '7px 10px', color: '#356a50', fontWeight: 700, cursor: 'pointer' }}
+                      >
+                        Download PDF
+                      </button>
+                    </HStack>
+                  </HStack>
+                ))}
+              </Stack>
+            </Box>
           </Box>
         )}
       </Box>

@@ -13,6 +13,32 @@ var app = builder.Build();
 
 app.MapGraphQL("/graphql");
 app.MapDefaultEndpoints();
+app.MapGet("/system-health", async (IHttpClientFactory httpClientFactory) =>
+{
+    var services = new[] { "customers", "messages", "contracts", "consumption", "bills" };
+    var results = new List<(string Service, bool Healthy)>();
+
+    foreach (var service in services)
+    {
+        try
+        {
+            using var client = httpClientFactory.CreateClient();
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+            using var response = await client.GetAsync($"http://{service}/health", timeout.Token);
+            results.Add((service, response.IsSuccessStatusCode));
+        }
+        catch
+        {
+            results.Add((service, false));
+        }
+    }
+
+    var healthyCount = results.Count(result => result.Healthy);
+    var status = healthyCount == services.Length ? "operational" : healthyCount == 0 ? "offline" : "degraded";
+    var serviceStatuses = results.Select(result => new { service = result.Service, healthy = result.Healthy });
+
+    return Results.Json(new { status, healthyCount, totalCount = services.Length, services = serviceStatuses });
+});
 
 app.Run();
 
@@ -24,13 +50,13 @@ public sealed class Query
     public Query(IHttpClientFactory httpClientFactory) => _httpClientFactory = httpClientFactory;
 
     public GatewayStatus GatewayStatus() => new("eon-gateway", "Fusion composition pending");
-    public Task<Customer> CurrentCustomer() => GetAsync<Customer>("customers", "{ currentCustomer { id name email status } }", "currentCustomer");
-    public Task<IReadOnlyList<Customer>> Customers() => GetListAsync<Customer>("customers", "{ customers { id name email status } }", "customers");
+    public Task<Customer> CurrentCustomer() => GetAsync<Customer>("customers", "{ currentCustomer { id name email status address phone } }", "currentCustomer");
+    public Task<IReadOnlyList<Customer>> Customers() => GetListAsync<Customer>("customers", "{ customers { id name email status address phone } }", "customers");
     public async Task<Customer?> Customer(string id)
     {
         var response = await PostGraphQlAsync(
             "customers",
-            "query Customer($id: String!) { customer(id: $id) { id name email status } }",
+            "query Customer($id: String!) { customer(id: $id) { id name email status address phone } }",
             new { id });
         var customer = response.GetProperty("data").GetProperty("customer");
         return customer.ValueKind == JsonValueKind.Null ? null : customer.Deserialize<Customer>(JsonOptions);
@@ -41,7 +67,7 @@ public sealed class Query
         const string query = """
             query CustomerPage($search: String, $page: Int!, $pageSize: Int!) {
               customerPage(search: $search, page: $page, pageSize: $pageSize) {
-                items { id name email status }
+                items { id name email status address phone }
                 totalCount
                 page
                 pageSize
@@ -66,7 +92,7 @@ public sealed class Query
     }
     public async Task<IReadOnlyList<Contract>> Contracts(string? customerId = null)
     {
-        var contracts = await GetListAsync<Contract>("contracts", "{ contracts { id customerId name status contractType } }", "contracts");
+        var contracts = await GetListAsync<Contract>("contracts", "{ contracts { id customerId name status contractType address } }", "contracts");
         return customerId is null ? contracts : contracts.Where(contract => contract.CustomerId == customerId).ToArray();
     }
 
@@ -107,7 +133,7 @@ public sealed class Query
 }
 
 public sealed record GatewayStatus(string Name, string Status);
-public sealed record Customer(string Id, string Name, string Email, string Status);
+public sealed record Customer(string Id, string Name, string Email, string Status, string Address, string Phone);
 public sealed record CustomerPage(
     IReadOnlyList<Customer> Items,
     int TotalCount,
@@ -116,7 +142,7 @@ public sealed record CustomerPage(
     int TotalPages);
 public sealed record MessageSummary(int UnreadCount);
 public sealed record Message(string Id, string CustomerId, string Subject, string SentAt, bool Read);
-public sealed record Contract(string Id, string CustomerId, string Name, string Status, string ContractType = "ELECTRICITY");
+public sealed record Contract(string Id, string CustomerId, string Name, string Status, string ContractType = "ELECTRICITY", string Address = "");
 public sealed record ConsumptionReading(
     string PeriodId,
     string ContractId,

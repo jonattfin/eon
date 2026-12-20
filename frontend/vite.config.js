@@ -50,6 +50,10 @@ export default defineConfig({
         target: process.env.GATEWAY_HTTPS || process.env.GATEWAY_HTTP,
         changeOrigin: true,
       },
+      '/system-health': {
+        target: process.env.GATEWAY_HTTPS || process.env.GATEWAY_HTTP,
+        changeOrigin: true,
+      },
       // Proxy API calls to the app service
       '/api': {
         target: process.env.SERVER_HTTPS || process.env.SERVER_HTTP,

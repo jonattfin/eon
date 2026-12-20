@@ -15,6 +15,8 @@ const CUSTOMER_PAGE = gql`
         name
         email
         status
+        address
+        phone
       }
       totalCount
       page
@@ -31,6 +33,8 @@ const CUSTOMER = gql`
       name
       email
       status
+      address
+      phone
     }
   }
 `
@@ -40,7 +44,7 @@ const client = new ApolloClient({
   cache: new InMemoryCache(),
 })
 
-type Customer = { id: string; name: string; email: string; status: string }
+type Customer = { id: string; name: string; email: string; status: string; address: string; phone: string }
 type CustomerPageData = {
   customerPage: {
     items: Customer[]
@@ -198,6 +202,8 @@ function CustomerDetail({ customerId }: { customerId: string }) {
         <div className="customer-hero-meta">
           <Status value={customer.status} />
           <span>{customer.id}</span>
+          <span>{customer.phone}</span>
+          <span>{customer.address}</span>
         </div>
       </div>
 

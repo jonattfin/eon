@@ -37,7 +37,7 @@ public sealed class Query
     public Customer CurrentCustomer() => _provider.Customers[0];
 }
 
-public sealed record Customer(string Id, string Name, string Email, string Status);
+public sealed record Customer(string Id, string Name, string Email, string Status, string Address, string Phone);
 public sealed record CustomerPage(
     IReadOnlyList<Customer> Items,
     int TotalCount,
