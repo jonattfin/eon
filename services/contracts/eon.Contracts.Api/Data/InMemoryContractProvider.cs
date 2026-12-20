@@ -22,8 +22,8 @@ public sealed class InMemoryContractProvider
                 var status = index is 8 or 48 or 88 ? "CANCELLED" : index % 20 == 0 ? "PENDING" : "ACTIVE";
                 return new[]
                 {
-                    new Contract($"contract-{index}", $"customer-{index}", plan, status, "ELECTRICITY"),
-                    new Contract($"gas-contract-{index}", $"customer-{index}", "Residential natural gas plan", status, "GAS")
+                    new Contract($"contract-{index}", $"customer-{index}", plan, status, "ELECTRICITY", $"{100 + index} Service Avenue, Springfield"),
+                    new Contract($"gas-contract-{index}", $"customer-{index}", "Residential natural gas plan", status, "GAS", $"{100 + index} Service Avenue, Springfield")
                 };
             })
             .ToArray();

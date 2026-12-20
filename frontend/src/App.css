@@ -116,6 +116,26 @@
   box-shadow: 0 0 0 4px rgba(85, 165, 111, 0.12);
 }
 
+.header-status.checking .status-dot {
+  background: #89938d;
+  box-shadow: 0 0 0 4px rgba(137, 147, 141, 0.12);
+  animation: status-pulse 1.2s ease-in-out infinite;
+}
+
+.header-status.degraded .status-dot {
+  background: #d89b2b;
+  box-shadow: 0 0 0 4px rgba(216, 155, 43, 0.12);
+}
+
+.header-status.offline .status-dot {
+  background: #c95d5d;
+  box-shadow: 0 0 0 4px rgba(201, 93, 93, 0.12);
+}
+
+@keyframes status-pulse {
+  50% { opacity: .45; }
+}
+
 .shell-content {
   min-height: calc(100vh - 92px);
   max-width: 1380px;

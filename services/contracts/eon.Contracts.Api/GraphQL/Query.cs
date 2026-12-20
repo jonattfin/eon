@@ -12,4 +12,4 @@ public sealed class Query
             : _provider.Contracts.Where(contract => contract.CustomerId == customerId).ToArray();
 }
 
-public sealed record Contract(string Id, string CustomerId, string Name, string Status, string ContractType = "ELECTRICITY");
+public sealed record Contract(string Id, string CustomerId, string Name, string Status, string ContractType = "ELECTRICITY", string Address = "");
